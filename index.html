@@ -1,0 +1,676 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#0a0e1a;--surface:#111827;--surface2:#1a2235;--surface3:#202d42;
+    --accent:#00d4ff;--accent2:#7c3aed;--accent3:#10b981;--accent4:#f59e0b;
+    --text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;
+    --border:#1e3a5f;--glow:0 0 20px rgba(0,212,255,0.15);
+    --red:#ef4444;--yellow:#f59e0b;--green:#10b981;
+  }
+  body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh}
+  .container{max-width:880px;margin:0 auto;padding:1.5rem}
+  
+  .header{text-align:center;padding:2rem 0 1.5rem;position:relative}
+  .header-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(0,212,255,0.1);border:1px solid rgba(0,212,255,0.3);border-radius:20px;padding:4px 14px;font-size:11px;font-family:'Space Mono',monospace;color:var(--accent);margin-bottom:1rem;letter-spacing:1px}
+  .pulse{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 1.5s infinite}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.4;transform:scale(0.8)}}
+  .header h1{font-size:2rem;font-weight:600;background:linear-gradient(135deg,#e2e8f0,#00d4ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:0.3rem}
+  .header p{color:var(--text2);font-size:0.9rem}
+
+  .agent-status{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:1.5rem}
+  .status-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center}
+  .status-card .s-val{font-size:1.4rem;font-weight:600;font-family:'Space Mono',monospace;color:var(--accent)}
+  .status-card .s-label{font-size:11px;color:var(--text3);margin-top:2px;text-transform:uppercase;letter-spacing:0.5px}
+
+  .agent-pipeline{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem 1.25rem;margin-bottom:1rem}
+  .pipeline-title{font-size:11px;font-family:'Space Mono',monospace;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-bottom:10px}
+  .pipeline-steps{display:flex;align-items:center;gap:0;overflow-x:auto}
+  .p-step{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:90px}
+  .p-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;background:var(--surface2);border:1px solid var(--border);transition:all 0.3s}
+  .p-step.active .p-icon{background:rgba(0,212,255,0.15);border-color:var(--accent);box-shadow:0 0 12px rgba(0,212,255,0.2)}
+  .p-step.done .p-icon{background:rgba(16,185,129,0.15);border-color:var(--green)}
+  .p-name{font-size:10px;color:var(--text3);text-align:center;font-family:'Space Mono',monospace}
+  .p-step.active .p-name{color:var(--accent)}
+  .p-step.done .p-name{color:var(--green)}
+  .p-arrow{color:var(--border);font-size:14px;flex:1;text-align:center;min-width:20px}
+
+  .config-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1rem}
+  .config-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem 1.25rem}
+  .config-card label{font-size:12px;color:var(--text2);display:block;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;font-weight:500}
+  .config-card select{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:8px 12px;font-size:14px;font-family:'DM Sans',sans-serif;cursor:pointer;outline:none}
+  .config-card select:focus{border-color:var(--accent)}
+
+  .topics-grid{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem 1.25rem;margin-bottom:1rem}
+  .topics-grid label{font-size:12px;color:var(--text2);display:block;margin-bottom:10px;text-transform:uppercase;letter-spacing:0.5px;font-weight:500}
+  .topic-chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{padding:6px 14px;border-radius:20px;font-size:12px;cursor:pointer;border:1px solid var(--border);background:var(--surface2);color:var(--text2);transition:all 0.2s;font-family:'DM Sans',sans-serif}
+  .chip.selected{background:rgba(0,212,255,0.12);border-color:rgba(0,212,255,0.5);color:var(--accent)}
+
+  .start-btn{width:100%;padding:14px;background:linear-gradient(135deg,rgba(0,212,255,0.2),rgba(124,58,237,0.2));border:1px solid rgba(0,212,255,0.4);color:var(--accent);border-radius:12px;font-size:15px;font-weight:500;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all 0.2s;margin-bottom:1rem;letter-spacing:0.5px}
+  .start-btn:hover{background:linear-gradient(135deg,rgba(0,212,255,0.3),rgba(124,58,237,0.3));box-shadow:0 0 20px rgba(0,212,255,0.2)}
+  .start-btn:disabled{opacity:0.5;cursor:not-allowed}
+
+  .qa-section{display:none}
+  .qa-section.active{display:block}
+  
+  .question-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.25rem;margin-bottom:1rem;position:relative}
+  .q-meta{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+  .q-num{font-family:'Space Mono',monospace;font-size:11px;color:var(--text3)}
+  .q-topic-badge{font-size:10px;padding:3px 10px;border-radius:12px;background:rgba(124,58,237,0.15);border:1px solid rgba(124,58,237,0.3);color:#a78bfa;font-family:'Space Mono',monospace}
+  .q-diff{font-size:10px;padding:3px 10px;border-radius:12px;font-family:'Space Mono',monospace}
+  .diff-easy{background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);color:var(--green)}
+  .diff-medium{background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);color:var(--yellow)}
+  .diff-hard{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:var(--red)}
+  
+  .q-text{font-size:15px;line-height:1.65;color:var(--text);margin-bottom:1.25rem}
+  .options-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1rem}
+  .opt-btn{padding:10px 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text2);font-size:13px;cursor:pointer;text-align:left;transition:all 0.2s;font-family:'DM Sans',sans-serif;line-height:1.4}
+  .opt-btn:hover:not(:disabled){border-color:rgba(0,212,255,0.4);color:var(--text);background:rgba(0,212,255,0.05)}
+  .opt-btn.selected{border-color:var(--accent);background:rgba(0,212,255,0.1);color:var(--accent)}
+  .opt-btn.correct{border-color:var(--green)!important;background:rgba(16,185,129,0.12)!important;color:var(--green)!important}
+  .opt-btn.wrong{border-color:var(--red)!important;background:rgba(239,68,68,0.1)!important;color:var(--red)!important}
+  
+  .explanation-box{background:var(--surface2);border:1px solid rgba(16,185,129,0.2);border-radius:8px;padding:12px;margin-top:10px;display:none}
+  .explanation-box.show{display:block}
+  .exp-title{font-size:11px;font-family:'Space Mono',monospace;color:var(--green);margin-bottom:6px;letter-spacing:0.5px}
+  .exp-text{font-size:13px;color:var(--text2);line-height:1.6}
+
+  .progress-bar{width:100%;height:4px;background:var(--surface2);border-radius:2px;margin-bottom:1rem;overflow:hidden}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:2px;transition:width 0.5s ease}
+
+  .nav-row{display:flex;gap:10px;margin-bottom:1.5rem}
+  .nav-btn{flex:1;padding:11px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text2);font-size:13px;cursor:pointer;transition:all 0.2s;font-family:'DM Sans',sans-serif}
+  .nav-btn:hover{border-color:var(--accent);color:var(--accent)}
+  .nav-btn.primary{background:rgba(0,212,255,0.15);border-color:rgba(0,212,255,0.4);color:var(--accent)}
+  .nav-btn:disabled{opacity:0.4;cursor:not-allowed}
+
+  .results-section{display:none}
+  .results-section.active{display:block}
+  .results-header{text-align:center;padding:1.5rem 0;margin-bottom:1.5rem}
+  .score-ring{width:100px;height:100px;margin:0 auto 1rem;position:relative}
+  .score-ring svg{width:100%;height:100%}
+  .score-text{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:1.5rem;font-weight:600;font-family:'Space Mono',monospace;color:var(--accent)}
+
+  .analysis-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1.5rem}
+  .analysis-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.25rem}
+  .analysis-card h3{font-size:12px;text-transform:uppercase;letter-spacing:0.8px;color:var(--text3);margin-bottom:12px;font-family:'Space Mono',monospace;display:flex;align-items:center;gap:6px}
+  .topic-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .topic-name{font-size:13px;color:var(--text2);min-width:120px;flex:1}
+  .topic-bar{height:6px;border-radius:3px;flex:2;background:var(--surface2);overflow:hidden}
+  .topic-bar-fill{height:100%;border-radius:3px;transition:width 1s ease}
+  .topic-pct{font-size:11px;font-family:'Space Mono',monospace;min-width:32px;text-align:right}
+
+  .strength-badge{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;margin-bottom:8px;font-size:13px}
+  .strength-badge.strong{background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.2);color:var(--green)}
+  .strength-badge.weak{background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);color:var(--red)}
+  .strength-badge.neutral{background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2);color:var(--yellow)}
+
+  .ai-insight{background:var(--surface);border:1px solid rgba(124,58,237,0.3);border-radius:12px;padding:1.25rem;margin-bottom:1.5rem}
+  .ai-insight-header{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .ai-dot{width:8px;height:8px;border-radius:50%;background:var(--accent2);animation:pulse 2s infinite}
+  .ai-insight-title{font-size:11px;font-family:'Space Mono',monospace;color:#a78bfa;text-transform:uppercase;letter-spacing:1px}
+  .ai-insight-text{font-size:13px;color:var(--text2);line-height:1.7}
+  .ai-loading{display:flex;align-items:center;gap:8px;color:var(--text3);font-size:13px}
+  .dots{display:flex;gap:3px}
+  .dot{width:4px;height:4px;border-radius:50%;background:var(--accent2);animation:dotpulse 1.2s infinite}
+  .dot:nth-child(2){animation-delay:0.2s}
+  .dot:nth-child(3){animation-delay:0.4s}
+  @keyframes dotpulse{0%,80%,100%{transform:scale(0.6);opacity:0.4}40%{transform:scale(1);opacity:1}}
+
+  .retry-btn{width:100%;padding:14px;background:transparent;border:1px solid rgba(0,212,255,0.3);color:var(--accent);border-radius:12px;font-size:14px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s}
+  .retry-btn:hover{background:rgba(0,212,255,0.08);box-shadow:0 0 16px rgba(0,212,255,0.15)}
+
+  .thinking-bar{height:2px;width:100%;border-radius:1px;overflow:hidden;margin-bottom:12px;display:none}
+  .thinking-bar.active{display:block}
+  .thinking-fill{height:100%;background:linear-gradient(90deg,transparent,var(--accent),transparent);animation:think 1.8s infinite}
+  @keyframes think{0%{transform:translateX(-100%)}100%{transform:translateX(200%)}}
+
+  select option{background:#111827;color:#e2e8f0}
+  
+  .tag-easy{color:var(--green)}
+  .tag-hard{color:var(--red)}
+</style>
+
+<div class="container">
+  <h2 class="sr-only">ETC Agentic AI Tutor — adaptive question engine for Electronics and Telecommunication</h2>
+
+  <div class="header">
+    <div class="header-badge"><div class="pulse"></div> AGENTIC MODE ACTIVE</div>
+    <h1>ETC Intelligence Engine</h1>
+    <p>Electronics & Telecommunication · Adaptive AI Examiner</p>
+  </div>
+
+  <div class="agent-status" id="statusBar">
+    <div class="status-card"><div class="s-val" id="statQ">0</div><div class="s-label">Questions</div></div>
+    <div class="status-card"><div class="s-val" id="statScore">—</div><div class="s-label">Score</div></div>
+    <div class="status-card"><div class="s-val" id="statStrong">—</div><div class="s-label">Strong</div></div>
+    <div class="status-card"><div class="s-val" id="statWeak">—</div><div class="s-label">Weak</div></div>
+  </div>
+
+  <div class="agent-pipeline">
+    <div class="pipeline-title">Agent Pipeline</div>
+    <div class="pipeline-steps">
+      <div class="p-step" id="ps1"><div class="p-icon">⚙️</div><div class="p-name">Config</div></div>
+      <div class="p-arrow">→</div>
+      <div class="p-step" id="ps2"><div class="p-icon">🧠</div><div class="p-name">Generate</div></div>
+      <div class="p-arrow">→</div>
+      <div class="p-step" id="ps3"><div class="p-icon">📝</div><div class="p-name">Evaluate</div></div>
+      <div class="p-arrow">→</div>
+      <div class="p-step" id="ps4"><div class="p-icon">📊</div><div class="p-name">Analyse</div></div>
+      <div class="p-arrow">→</div>
+      <div class="p-step" id="ps5"><div class="p-icon">💡</div><div class="p-name">Suggest</div></div>
+    </div>
+  </div>
+
+  <div id="setupSection">
+    <div class="config-row">
+      <div class="config-card">
+        <label>Difficulty Level</label>
+        <select id="diffSelect">
+          <option value="easy">Easy — Fundamentals</option>
+          <option value="medium" selected>Medium — Applied</option>
+          <option value="hard">Hard — Advanced</option>
+          <option value="mixed">Mixed — All Levels</option>
+        </select>
+      </div>
+      <div class="config-card">
+        <label>Number of Questions</label>
+        <select id="qCountSelect">
+          <option value="5">5 Questions</option>
+          <option value="8" selected>8 Questions</option>
+          <option value="10">10 Questions</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="topics-grid">
+      <label>Select ETC Topics (choose multiple)</label>
+      <div class="topic-chips" id="topicChips">
+        <div class="chip selected" data-topic="Digital Electronics">Digital Electronics</div>
+        <div class="chip selected" data-topic="Analog Circuits">Analog Circuits</div>
+        <div class="chip selected" data-topic="Microprocessors">Microprocessors</div>
+        <div class="chip selected" data-topic="Signals & Systems">Signals & Systems</div>
+        <div class="chip selected" data-topic="Communication Systems">Communication Systems</div>
+        <div class="chip" data-topic="Control Systems">Control Systems</div>
+        <div class="chip" data-topic="Electromagnetics">Electromagnetics</div>
+        <div class="chip" data-topic="VLSI Design">VLSI Design</div>
+        <div class="chip" data-topic="Embedded Systems">Embedded Systems</div>
+        <div class="chip" data-topic="DSP">DSP</div>
+        <div class="chip" data-topic="Network Theory">Network Theory</div>
+        <div class="chip" data-topic="Antenna & Wave Propagation">Antennas</div>
+      </div>
+    </div>
+
+    <div class="thinking-bar" id="thinkBar"><div class="thinking-fill"></div></div>
+
+    <button class="start-btn" id="startBtn" onclick="startExam()">
+      ⚡ Launch AI Agent — Generate Exam
+    </button>
+  </div>
+
+  <div class="qa-section" id="qaSection">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    <div id="questionArea"></div>
+    <div class="nav-row">
+      <button class="nav-btn" id="prevBtn" onclick="prevQ()" disabled>← Previous</button>
+      <button class="nav-btn primary" id="nextBtn" onclick="nextQ()">Next →</button>
+      <button class="nav-btn" id="submitBtn" onclick="submitExam()" style="display:none;border-color:rgba(16,185,129,0.4);color:var(--green)">Submit Exam</button>
+    </div>
+  </div>
+
+  <div class="results-section" id="resultsSection">
+    <div id="aiInsightBox" class="ai-insight">
+      <div class="ai-insight-header"><div class="ai-dot"></div><div class="ai-insight-title">AI Agent Analysis</div></div>
+      <div class="ai-loading"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>&nbsp;Analyzing your performance...</div>
+    </div>
+    <div class="results-header">
+      <div class="score-ring">
+        <svg viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="40" fill="none" stroke="#1a2235" stroke-width="8"/>
+          <circle cx="50" cy="50" r="40" fill="none" stroke="#00d4ff" stroke-width="8" stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="251.2" id="scoreCircle" transform="rotate(-90 50 50)" style="transition:stroke-dashoffset 1.5s ease"/>
+        </svg>
+        <div class="score-text" id="scoreText">0%</div>
+      </div>
+      <div id="gradeLabel" style="font-size:1.1rem;font-weight:500;margin-bottom:0.3rem"></div>
+      <div style="color:var(--text2);font-size:0.9rem" id="scoreSummary"></div>
+    </div>
+
+    <div class="analysis-grid">
+      <div class="analysis-card">
+        <h3>📊 Topic Performance</h3>
+        <div id="topicPerf"></div>
+      </div>
+      <div class="analysis-card">
+        <h3>🎯 Strengths & Gaps</h3>
+        <div id="strengthWeakArea"></div>
+      </div>
+    </div>
+
+    <button class="retry-btn" onclick="resetAll()">🔄 New Exam with Agent</button>
+  </div>
+</div>
+
+<script>
+const ETC_QUESTIONS = {
+  "Digital Electronics": {
+    easy:[
+      {q:"What is the output of a NAND gate when both inputs are HIGH?",opts:["LOW","HIGH","Undefined","Depends on circuit"],ans:0,exp:"A NAND gate outputs LOW only when all inputs are HIGH. For any other input combination, the output is HIGH."},
+      {q:"Which number system uses only 0 and 1?",opts:["Decimal","Octal","Binary","Hexadecimal"],ans:2,exp:"The binary number system uses only two digits: 0 and 1. It forms the basis of all digital systems."},
+      {q:"What does a flip-flop store?",opts:["Analog values","One bit of data","Multiple bytes","Frequencies"],ans:1,exp:"A flip-flop is a bistable multivibrator that can store one bit of information (0 or 1)."},
+    ],
+    medium:[
+      {q:"In a JK flip-flop, what happens when both J=1 and K=1?",opts:["Set","Reset","No change","Toggle"],ans:3,exp:"When J=K=1, the JK flip-flop toggles its output on each clock edge. This resolves the race condition of the SR flip-flop."},
+      {q:"What is the minimum number of NAND gates to implement a NOT gate?",opts:["1","2","3","4"],ans:0,exp:"A single NAND gate can implement NOT by connecting both inputs together (A NAND A = NOT A)."},
+      {q:"In a 4-bit ripple carry adder, what is the worst-case propagation delay?",opts:["1 gate delay","4 gate delays","7 gate delays","16 gate delays"],ans:1,exp:"In a 4-bit ripple carry adder, carry propagates through all 4 stages, giving a worst-case delay of 4 gate delays (one per full adder stage)."},
+    ],
+    hard:[
+      {q:"Which hazard occurs in a combinational circuit when a variable transitions through multiple gates with different propagation delays?",opts:["Dynamic hazard","Static-1 hazard","Static-0 hazard","Race condition"],ans:0,exp:"Dynamic hazards cause the output to change three or more times when it should change only once, due to multiple paths with different delays."},
+      {q:"What is the maximum clock frequency of a synchronous circuit where combinational logic delay is 20ns and setup time is 5ns?",opts:["50 MHz","40 MHz","25 MHz","20 MHz"],ans:1,exp:"Max frequency = 1/(propagation delay + setup time) = 1/(20ns + 5ns) = 1/25ns = 40 MHz."},
+    ]
+  },
+  "Analog Circuits": {
+    easy:[
+      {q:"What is the unit of capacitance?",opts:["Henry","Ohm","Farad","Weber"],ans:2,exp:"Capacitance is measured in Farads (F), named after Michael Faraday. Practical values are often in microfarads (μF) or picofarads (pF)."},
+      {q:"In a BJT, which region amplifies signals?",opts:["Cutoff","Saturation","Active","Breakdown"],ans:2,exp:"The active (linear) region is where BJTs operate as amplifiers. Both the emitter-base junction is forward biased and collector-base is reverse biased."},
+    ],
+    medium:[
+      {q:"What is the voltage gain of an inverting op-amp amplifier with Rf=100kΩ and Rin=10kΩ?",opts:["-10","+10","-100","0.1"],ans:0,exp:"Voltage gain of inverting amplifier = -Rf/Rin = -100k/10k = -10. The negative sign indicates phase inversion."},
+      {q:"At the 3dB frequency of a RC low-pass filter, the output voltage is:",opts:["0.5 Vin","0.707 Vin","0.866 Vin","Vin"],ans:1,exp:"At the cutoff frequency, the output is 1/√2 ≈ 0.707 of the input voltage, which corresponds to a -3dB reduction in power."},
+      {q:"Which transistor configuration has the highest current gain (β)?",opts:["Common Base","Common Emitter","Common Collector","All equal"],ans:1,exp:"Common Emitter configuration provides the highest current gain (β = IC/IB), making it most widely used for amplification."},
+    ],
+    hard:[
+      {q:"In a Wien Bridge Oscillator, if R=10kΩ and C=10nF, what is the oscillation frequency?",opts:["1.59 kHz","15.9 kHz","159 Hz","15.9 MHz"],ans:0,exp:"f = 1/(2πRC) = 1/(2π × 10k × 10n) = 1/(2π × 10⁻⁴) ≈ 1592 Hz ≈ 1.59 kHz."},
+      {q:"What is the slew rate effect in an op-amp?",opts:["DC offset drift","Frequency-dependent gain","Max rate of output voltage change","Input impedance variation"],ans:2,exp:"Slew rate is the maximum rate of output voltage change (V/μs). If the required rate exceeds slew rate, the output becomes distorted regardless of small-signal bandwidth."},
+    ]
+  },
+  "Microprocessors": {
+    easy:[
+      {q:"How many address lines does the 8085 microprocessor have?",opts:["8","12","16","20"],ans:2,exp:"The 8085 has 16 address lines (A0-A15), allowing it to address 2^16 = 65,536 memory locations (64 KB)."},
+      {q:"What is the function of the Program Counter (PC)?",opts:["Count clock pulses","Hold current instruction","Point to next instruction","Store results"],ans:2,exp:"The Program Counter always holds the address of the next instruction to be fetched, enabling sequential program execution."},
+    ],
+    medium:[
+      {q:"In 8085, which interrupt has the highest priority?",opts:["TRAP","RST 7.5","RST 6.5","INTR"],ans:0,exp:"TRAP is the highest priority, non-maskable interrupt in 8085. It is both edge and level triggered and cannot be disabled."},
+      {q:"What addressing mode uses the instruction operand directly as the data?",opts:["Register","Immediate","Direct","Indirect"],ans:1,exp:"Immediate addressing mode embeds the actual data (operand) directly in the instruction itself, e.g., MVI A, 20H loads 20H directly into the accumulator."},
+      {q:"The 8051 microcontroller has how many I/O ports?",opts:["2","4","6","8"],ans:1,exp:"The 8051 has four 8-bit I/O ports (P0, P1, P2, P3), providing 32 bidirectional I/O lines."},
+    ],
+    hard:[
+      {q:"In 8086, what is the purpose of the BIU (Bus Interface Unit)?",opts:["Execute instructions","Fetch instructions and manage buses","Control ALU operations","Handle interrupts"],ans:1,exp:"The BIU fetches instructions from memory, reads operands, writes results, and manages the address, data, and control buses — completely separate from the EU."},
+      {q:"In a pipelined processor, a data hazard occurs when:",opts:["Branch prediction fails","An instruction depends on a result not yet written","Clock frequency is too high","Cache misses occur"],ans:1,exp:"Data hazards arise when an instruction needs a result that hasn't been written back yet by a previous instruction still in the pipeline (Read After Write hazard)."},
+    ]
+  },
+  "Signals & Systems": {
+    easy:[
+      {q:"What is the Fourier Transform used for?",opts:["Solving differential equations","Converting time domain to frequency domain","Digital filtering","Phase modulation"],ans:1,exp:"The Fourier Transform converts a time-domain signal into its frequency-domain representation, showing the frequency content (spectrum) of the signal."},
+      {q:"A system is called linear if it satisfies:",opts:["Causality","Superposition principle","Time invariance","Stability"],ans:1,exp:"A system is linear if it obeys the superposition principle: the response to a sum of inputs equals the sum of individual responses (additivity + homogeneity)."},
+    ],
+    medium:[
+      {q:"The Laplace transform of a unit step function u(t) is:",opts:["1/s","s","1/s²","e⁻ˢ"],ans:0,exp:"The Laplace transform of u(t) is 1/s. This is fundamental for analyzing circuit responses and control systems."},
+      {q:"For a discrete-time system, the Z-transform is analogous to which continuous-time transform?",opts:["Fourier Transform","Laplace Transform","Hilbert Transform","Wavelet Transform"],ans:1,exp:"The Z-transform is the discrete-time equivalent of the Laplace transform, used for analyzing discrete-time systems and digital filters."},
+    ],
+    hard:[
+      {q:"A causal LTI system is BIBO stable if and only if its impulse response h(t) is:",opts:["Bounded","Absolutely integrable","Periodic","Finite duration"],ans:1,exp:"A causal LTI system is BIBO stable if and only if ∫|h(t)|dt < ∞ (absolutely integrable), meaning all poles of the transfer function lie in the left half of the s-plane."},
+      {q:"The Nyquist sampling theorem states that a signal must be sampled at least at:",opts:["Its highest frequency","Twice its highest frequency","Half its highest frequency","The signal's bandwidth"],ans:1,exp:"The Nyquist-Shannon sampling theorem states that the sampling rate must be at least twice the maximum frequency component (fs ≥ 2fmax) to reconstruct the signal without aliasing."},
+    ]
+  },
+  "Communication Systems": {
+    easy:[
+      {q:"What does AM stand for?",opts:["Amplitude Modulation","Antenna Modulation","Angular Modulation","Automatic Modulation"],ans:0,exp:"AM stands for Amplitude Modulation, where the amplitude of the carrier wave is varied in proportion to the instantaneous amplitude of the modulating signal."},
+      {q:"Which multiplexing technique divides bandwidth into channels?",opts:["TDM","CDM","FDM","WDM"],ans:2,exp:"FDM (Frequency Division Multiplexing) divides the available bandwidth into separate non-overlapping frequency channels, each carrying a different signal."},
+    ],
+    medium:[
+      {q:"In FM, the modulation index is defined as the ratio of:",opts:["Carrier to signal frequency","Frequency deviation to message frequency","Signal amplitude to carrier amplitude","Bandwidth to frequency"],ans:1,exp:"FM modulation index β = Δf/fm, where Δf is the maximum frequency deviation and fm is the modulating signal frequency."},
+      {q:"Shannon's channel capacity theorem gives the maximum data rate as:",opts:["B log₂(1+S/N)","B × S/N","B × SNR","2B × SNR"],ans:0,exp:"Shannon's formula: C = B log₂(1 + S/N), where B is bandwidth in Hz and S/N is signal-to-noise ratio. This sets the theoretical maximum."},
+    ],
+    hard:[
+      {q:"In OFDM, what is the key property that prevents inter-carrier interference?",opts:["High guard intervals","Orthogonality of subcarriers","High modulation order","Frequency hopping"],ans:1,exp:"In OFDM, subcarriers are orthogonal to each other (their cross-correlation is zero). This allows them to overlap in frequency without interference, maximizing spectral efficiency."},
+    ]
+  },
+  "Control Systems": {
+    medium:[
+      {q:"A system with transfer function G(s) = 1/(s+2) is:",opts:["Unstable","Marginally stable","Stable","Oscillatory"],ans:2,exp:"The pole is at s = -2 (left half plane). Since all poles are in the LHP, the system is BIBO stable with a time constant of 0.5 seconds."},
+      {q:"What is the steady-state error for a type-1 system with a ramp input?",opts:["Zero","Constant","Infinite","Depends on gain"],ans:1,exp:"A type-1 system has one integrator. For ramp input, the steady-state error is constant (= 1/Kv, velocity error constant), not zero or infinite."},
+    ],
+    hard:[
+      {q:"In root locus, the angle of departure from a complex pole is determined by:",opts:["Magnitude condition","Angle condition","Both conditions","Neither condition"],ans:1,exp:"The angle condition (∠G(s)H(s) = ±180°) determines the angles at which root locus departs from complex poles and arrives at complex zeros."},
+    ]
+  },
+  "Electromagnetics": {
+    easy:[
+      {q:"What is the speed of electromagnetic waves in free space?",opts:["3×10⁸ m/s","3×10⁶ m/s","3×10¹⁰ m/s","3×10⁴ m/s"],ans:0,exp:"Electromagnetic waves travel at the speed of light c = 3×10⁸ m/s (approximately) in free space. This is derived from c = 1/√(μ₀ε₀)."},
+    ],
+    medium:[
+      {q:"According to Gauss's law, the total electric flux through a closed surface equals:",opts:["Total charge / μ₀","Total charge / ε₀","Total charge × ε₀","Total current"],ans:1,exp:"Gauss's law: ∮E·dA = Q_enc/ε₀. The total outward electric flux equals the enclosed charge divided by the permittivity of free space."},
+    ],
+    hard:[
+      {q:"The skin depth in a conductor is proportional to:",opts:["√(σ/f)","1/√(σf)","σ×f","1/(σ×f)"],ans:1,exp:"Skin depth δ = 1/√(πfμσ) ∝ 1/√(σf). Higher frequency or conductivity means smaller skin depth — current is confined to a thinner surface layer."},
+    ]
+  },
+  "VLSI Design": {
+    medium:[
+      {q:"What is the primary advantage of CMOS logic over TTL?",opts:["Faster switching","Lower power consumption","Higher noise immunity","Larger voltage swing"],ans:1,exp:"CMOS logic draws significant current only during switching transitions, resulting in very low static power consumption compared to TTL, which always has current flowing."},
+      {q:"In VLSI, what does the term 'fanout' refer to?",opts:["Number of inputs to a gate","Number of gates driven by one output","Transistor channel width","Propagation delay"],ans:1,exp:"Fanout is the number of gate inputs a single output can drive while maintaining valid logic levels. High fanout increases propagation delay due to increased capacitive load."},
+    ],
+    hard:[
+      {q:"In CMOS, dynamic power dissipation is given by:",opts:["P = I²R","P = α×C×V²×f","P = V×I_leakage","P = C×V/t"],ans:1,exp:"Dynamic power P = α×C×V_DD²×f, where α is activity factor, C is load capacitance, V_DD is supply voltage, and f is clock frequency. Reducing V_DD has quadratic impact."},
+    ]
+  },
+  "DSP": {
+    medium:[
+      {q:"The DFT of an N-point sequence has how many unique frequency components?",opts:["N/2","N","N-1","2N"],ans:1,exp:"The N-point DFT produces N complex frequency samples X[k] for k = 0,1,...,N-1. For real signals, only N/2+1 are unique due to conjugate symmetry."},
+    ],
+    hard:[
+      {q:"What is the computational complexity of the FFT algorithm compared to direct DFT?",opts:["O(N²) vs O(N log N)","O(N log N) vs O(N²)","O(N) vs O(N²)","O(N²) vs O(N)"],ans:1,exp:"FFT has O(N log N) complexity compared to direct DFT's O(N²). For N=1024, this is ~10,000 operations vs ~1,000,000 — a 100x speedup."},
+    ]
+  },
+  "Network Theory": {
+    easy:[
+      {q:"According to Ohm's law, current through a resistor is:",opts:["V×R","V/R","R/V","V+R"],ans:1,exp:"Ohm's law: I = V/R. Current is directly proportional to voltage and inversely proportional to resistance."},
+    ],
+    medium:[
+      {q:"In a series RLC circuit at resonance, the impedance is:",opts:["Maximum","Minimum","Zero","Equal to ωL"],ans:1,exp:"At resonance in a series RLC circuit, the inductive and capacitive reactances cancel (XL = XC), leaving only resistance. Impedance is minimum and equals R."},
+    ],
+    hard:[
+      {q:"The maximum power transfer theorem states that maximum power is transferred when:",opts:["Load = Source impedance","Load = 2 × Source impedance","Load = Source impedance conjugate","Load → ∞"],ans:2,exp:"For AC circuits, maximum power transfer occurs when Z_L = Z_S* (complex conjugate of source impedance). For purely resistive circuits, R_L = R_S."},
+    ]
+  },
+  "Embedded Systems": {
+    medium:[
+      {q:"Which communication protocol uses 3 wires: MOSI, MISO, and SCK?",opts:["I2C","UART","SPI","CAN"],ans:2,exp:"SPI (Serial Peripheral Interface) uses MOSI (Master Out Slave In), MISO (Master In Slave Out), SCK (clock), and SS (Slave Select) — typically 4 wires total, 3 for data/clock."},
+      {q:"What is a watchdog timer used for in embedded systems?",opts:["Measure execution time","Reset system if software hangs","Generate PWM signals","Count external events"],ans:1,exp:"A watchdog timer automatically resets the microcontroller if not periodically refreshed by software, recovering from software crashes or infinite loops."},
+    ],
+    hard:[
+      {q:"In RTOS, what is priority inversion?",opts:["Higher priority task preempts lower","Lower priority task holds resource needed by higher priority task","Two tasks with equal priority running simultaneously","Interrupt disabling all tasks"],ans:1,exp:"Priority inversion occurs when a high-priority task is blocked by a low-priority task holding a shared resource. Solutions include priority inheritance and priority ceiling protocols."},
+    ]
+  },
+  "Antenna & Wave Propagation": {
+    medium:[
+      {q:"What is the radiation pattern of an isotropic antenna?",opts:["Directional","Figure-8","Omnidirectional in one plane","Spherically uniform"],ans:3,exp:"An isotropic antenna (theoretical) radiates equally in all directions, producing a perfect sphere as its 3D radiation pattern. Real antennas are compared against this ideal."},
+    ],
+    hard:[
+      {q:"The directive gain of a half-wave dipole antenna is approximately:",opts:["1.5 dBi","2.15 dBi","3 dBi","0 dBi"],ans:1,exp:"A half-wave dipole has a directive gain of 2.15 dBi (1.64 linear). It radiates in a toroidal pattern with more gain broadside and nulls at the tips."},
+    ]
+  }
+};
+
+let questions=[], answers=[], currentQ=0, examActive=false;
+
+document.querySelectorAll('.chip').forEach(c=>{
+  c.addEventListener('click',()=>c.classList.toggle('selected'));
+});
+
+function getSelectedTopics(){
+  return [...document.querySelectorAll('.chip.selected')].map(c=>c.dataset.topic);
+}
+
+function buildQuestionSet(){
+  const diff=document.getElementById('diffSelect').value;
+  const count=parseInt(document.getElementById('qCountSelect').value);
+  const topics=getSelectedTopics();
+  if(!topics.length) return [];
+  
+  let pool=[];
+  topics.forEach(topic=>{
+    const topicData=ETC_QUESTIONS[topic];
+    if(!topicData) return;
+    
+    let levels=[];
+    if(diff==='mixed') levels=['easy','medium','hard'];
+    else if(diff==='easy') levels=['easy'];
+    else if(diff==='medium') levels=['medium'];
+    else levels=['hard'];
+    
+    levels.forEach(lvl=>{
+      if(topicData[lvl]){
+        topicData[lvl].forEach(q=>{
+          pool.push({...q, topic, difficulty:lvl});
+        });
+      }
+    });
+  });
+  
+  pool=pool.sort(()=>Math.random()-0.5);
+  return pool.slice(0,Math.min(count,pool.length));
+}
+
+function setPipelineStep(step){
+  for(let i=1;i<=5;i++){
+    const el=document.getElementById('ps'+i);
+    el.classList.remove('active','done');
+    if(i<step) el.classList.add('done');
+    else if(i===step) el.classList.add('active');
+  }
+}
+
+function startExam(){
+  const topics=getSelectedTopics();
+  if(!topics.length){alert('Please select at least one topic!');return;}
+  
+  document.getElementById('startBtn').disabled=true;
+  document.getElementById('thinkBar').classList.add('active');
+  setPipelineStep(2);
+  
+  setTimeout(()=>{
+    questions=buildQuestionSet();
+    if(!questions.length){
+      alert('No questions available for selected combination. Try Mixed difficulty or more topics.');
+      document.getElementById('startBtn').disabled=false;
+      document.getElementById('thinkBar').classList.remove('active');
+      setPipelineStep(1);
+      return;
+    }
+    answers=new Array(questions.length).fill(null);
+    currentQ=0;
+    examActive=true;
+    
+    document.getElementById('thinkBar').classList.remove('active');
+    document.getElementById('setupSection').style.display='none';
+    document.getElementById('qaSection').classList.add('active');
+    document.getElementById('statQ').textContent=questions.length;
+    setPipelineStep(3);
+    renderQuestion();
+  },1200);
+}
+
+function renderQuestion(){
+  const q=questions[currentQ];
+  const pct=Math.round(((currentQ)/questions.length)*100);
+  document.getElementById('progressFill').style.width=pct+'%';
+  
+  const diffClass={'easy':'diff-easy','medium':'diff-medium','hard':'diff-hard'}[q.difficulty];
+  const answered=answers[currentQ]!==null;
+  
+  let optsHTML=q.opts.map((opt,i)=>{
+    let cls='opt-btn';
+    if(answered){
+      if(i===q.ans) cls+=' correct';
+      else if(i===answers[currentQ] && answers[currentQ]!==q.ans) cls+=' wrong';
+    } else if(answers[currentQ]===i) cls+=' selected';
+    return `<button class="${cls}" onclick="selectAnswer(${i})" ${answered?'disabled':''}>${opt}</button>`;
+  }).join('');
+  
+  document.getElementById('questionArea').innerHTML=`
+    <div class="question-card">
+      <div class="q-meta">
+        <span class="q-num">Q${currentQ+1} / ${questions.length}</span>
+        <span class="q-topic-badge">${q.topic}</span>
+        <span class="q-diff ${diffClass}">${q.difficulty.toUpperCase()}</span>
+      </div>
+      <div class="q-text">${q.q}</div>
+      <div class="options-grid">${optsHTML}</div>
+      <div class="explanation-box ${answered?'show':''}" id="expBox">
+        <div class="exp-title">EXPLANATION</div>
+        <div class="exp-text">${q.exp}</div>
+      </div>
+    </div>`;
+  
+  document.getElementById('prevBtn').disabled=currentQ===0;
+  const isLast=currentQ===questions.length-1;
+  document.getElementById('nextBtn').style.display=isLast?'none':'block';
+  document.getElementById('submitBtn').style.display=isLast?'block':'none';
+}
+
+function selectAnswer(idx){
+  if(answers[currentQ]!==null) return;
+  answers[currentQ]=idx;
+  renderQuestion();
+  updateScore();
+}
+
+function updateScore(){
+  const answered=answers.filter(a=>a!==null).length;
+  const correct=answers.filter((a,i)=>a!==null&&a===questions[i].ans).length;
+  if(answered>0){
+    const pct=Math.round((correct/answered)*100);
+    document.getElementById('statScore').textContent=pct+'%';
+  }
+}
+
+function nextQ(){if(currentQ<questions.length-1){currentQ++;renderQuestion();}}
+function prevQ(){if(currentQ>0){currentQ--;renderQuestion();}}
+
+function submitExam(){
+  const unanswered=answers.filter(a=>a===null).length;
+  if(unanswered>0 && !confirm(`${unanswered} question(s) unanswered. Submit anyway?`)) return;
+  
+  setPipelineStep(4);
+  examActive=false;
+  document.getElementById('qaSection').classList.remove('active');
+  document.getElementById('resultsSection').classList.add('active');
+  
+  const correct=answers.filter((a,i)=>a!==null&&a===questions[i].ans).length;
+  const total=questions.length;
+  const pct=Math.round((correct/total)*100);
+  
+  document.getElementById('scoreText').textContent=pct+'%';
+  document.getElementById('statScore').textContent=pct+'%';
+  
+  const grade=pct>=85?'Excellent — Circuit Wizard!':pct>=70?'Good — Strong Foundation':pct>=50?'Average — Keep Practicing':'Needs Improvement — Review Basics';
+  document.getElementById('gradeLabel').textContent=grade;
+  document.getElementById('scoreSummary').textContent=`${correct} correct out of ${total} questions`;
+  
+  setTimeout(()=>{
+    const offset=251.2*(1-pct/100);
+    document.getElementById('scoreCircle').style.strokeDashoffset=offset;
+    const color=pct>=70?'#10b981':pct>=50?'#f59e0b':'#ef4444';
+    document.getElementById('scoreCircle').style.stroke=color;
+    document.getElementById('scoreText').style.color=color;
+  },100);
+  
+  buildTopicAnalysis();
+  setTimeout(()=>fetchAIInsight(pct,correct,total),500);
+  setPipelineStep(5);
+}
+
+function buildTopicAnalysis(){
+  const topicStats={};
+  questions.forEach((q,i)=>{
+    if(!topicStats[q.topic]) topicStats[q.topic]={correct:0,total:0};
+    topicStats[q.topic].total++;
+    if(answers[i]===q.ans) topicStats[q.topic].correct++;
+  });
+  
+  const sorted=Object.entries(topicStats).sort((a,b)=>b[1].correct/b[1].total-a[1].correct/a[1].total);
+  
+  let perfHTML='';
+  sorted.forEach(([topic,stats])=>{
+    const pct=Math.round((stats.correct/stats.total)*100);
+    const color=pct>=70?'var(--green)':pct>=50?'var(--yellow)':'var(--red)';
+    const shortTopic=topic.length>18?topic.substring(0,18)+'…':topic;
+    perfHTML+=`<div class="topic-row">
+      <span class="topic-name" title="${topic}">${shortTopic}</span>
+      <div class="topic-bar"><div class="topic-bar-fill" style="width:${pct}%;background:${color}"></div></div>
+      <span class="topic-pct" style="color:${color}">${pct}%</span>
+    </div>`;
+  });
+  document.getElementById('topicPerf').innerHTML=perfHTML;
+  
+  let swHTML='';
+  const strong=sorted.filter(([,s])=>s.correct/s.total>=0.7).map(([t])=>t);
+  const weak=sorted.filter(([,s])=>s.correct/s.total<0.5).map(([t])=>t);
+  const medium=sorted.filter(([,s])=>{const r=s.correct/s.total;return r>=0.5&&r<0.7;}).map(([t])=>t);
+  
+  strong.forEach(t=>swHTML+=`<div class="strength-badge strong">✓ ${t}</div>`);
+  medium.forEach(t=>swHTML+=`<div class="strength-badge neutral">~ ${t}</div>`);
+  weak.forEach(t=>swHTML+=`<div class="strength-badge weak">✗ ${t}</div>`);
+  if(!swHTML) swHTML='<div style="color:var(--text3);font-size:13px">Complete the exam to see analysis</div>';
+  
+  document.getElementById('strengthWeakArea').innerHTML=swHTML;
+  
+  const strongCount=strong.length;
+  const weakCount=weak.length;
+  document.getElementById('statStrong').textContent=strongCount||'0';
+  document.getElementById('statWeak').textContent=weakCount||'0';
+}
+
+async function fetchAIInsight(pct, correct, total){
+  const topicStats={};
+  questions.forEach((q,i)=>{
+    if(!topicStats[q.topic]) topicStats[q.topic]={correct:0,total:0,difficulty:{}};
+    topicStats[q.topic].total++;
+    if(!topicStats[q.topic].difficulty[q.difficulty]) topicStats[q.topic].difficulty[q.difficulty]={c:0,t:0};
+    topicStats[q.topic].difficulty[q.difficulty].t++;
+    if(answers[i]===q.ans){
+      topicStats[q.topic].correct++;
+      topicStats[q.topic].difficulty[q.difficulty].c++;
+    }
+  });
+  
+  const topicSummary=Object.entries(topicStats).map(([t,s])=>`${t}: ${s.correct}/${s.total}`).join(', ');
+  const strong=Object.entries(topicStats).filter(([,s])=>s.correct/s.total>=0.7).map(([t])=>t).join(', ')||'none';
+  const weak=Object.entries(topicStats).filter(([,s])=>s.correct/s.total<0.5).map(([t])=>t).join(', ')||'none';
+  
+  const prompt=`You are an expert ETC (Electronics & Telecommunication Engineering) tutor AI. A student just completed a quiz.
+
+Results: ${correct}/${total} correct (${pct}%)
+Topic breakdown: ${topicSummary}
+Strong topics (≥70%): ${strong}
+Weak topics (<50%): ${weak}
+
+Give a concise 3-4 sentence personalized analysis:
+1. Overall performance assessment
+2. Specific study recommendations for weak areas with resource types
+3. One advanced challenge topic they should explore next
+4. An encouraging closing line
+
+Keep it under 120 words. Be specific to ETC engineering concepts. No bullet points — flowing prose only.`;
+
+  try {
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:200,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    const data=await res.json();
+    const text=data.content?.[0]?.text||'Analysis unavailable.';
+    document.getElementById('aiInsightBox').querySelector('.ai-loading').outerHTML=`<div class="ai-insight-text">${text}</div>`;
+  } catch(e){
+    const fallback=pct>=70
+      ?`Strong performance! You demonstrate solid grasp of ${strong}. Focus on deepening your understanding of ${weak||'advanced topics'} by working through textbook problems and simulation exercises. Consider exploring advanced modulation techniques or VLSI design as your next challenge. Keep building on this momentum!`
+      :`Good effort! Focus your revision on ${weak||'the weaker areas'} — practice circuit analysis problems and review fundamental theorems. Strengthen your ${strong||'foundation'} by solving previous year exam questions. Review signal flow diagrams and work through Sedra/Smith or Razavi for analog circuits. Consistency in daily practice will make a big difference!`;
+    document.getElementById('aiInsightBox').querySelector('.ai-loading').outerHTML=`<div class="ai-insight-text">${fallback}</div>`;
+  }
+}
+
+function resetAll(){
+  questions=[];answers=[];currentQ=0;examActive=false;
+  document.getElementById('setupSection').style.display='block';
+  document.getElementById('resultsSection').classList.remove('active');
+  document.getElementById('qaSection').classList.remove('active');
+  document.getElementById('startBtn').disabled=false;
+  document.getElementById('statQ').textContent='0';
+  document.getElementById('statScore').textContent='—';
+  document.getElementById('statStrong').textContent='—';
+  document.getElementById('statWeak').textContent='—';
+  document.getElementById('progressFill').style.width='0%';
+  document.getElementById('aiInsightBox').querySelector('div:not(.ai-insight-header)').innerHTML='<div class="ai-loading"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>&nbsp;Analyzing your performance...</div>';
+  setPipelineStep(1);
+}
+
+setPipelineStep(1);
+</script>
